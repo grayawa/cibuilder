@@ -110,7 +110,7 @@ jobs:
           cp "$GITHUB_WORKSPACE/$CONFIG_FILE" common/arch/arm64/configs/gki_defconfig
           CFG=common/arch/arm64/configs/gki_defconfig
           common/scripts/config --file "$CFG" \
-            -d QCA_CLD_WLAN -d OCULUS -d META -d QCOM_KGSL -d KASAN \
+            -d QCA_CLD_WLAN -d QCOM_KGSL -d KASAN -e HZOS_EXT \
             -d LTO_CLANG_FULL -e LTO_CLANG_THIN \
             -m KSU -e KSU_TRACEPOINT_HOOK -e KSU_MULTI_MANAGER_SUPPORT \
             --set-str LOCALVERSION "$TARGET_LOCALVERSION" -d LOCALVERSION_AUTO
@@ -129,6 +129,10 @@ jobs:
             exit 1
           }
           grep -E '^CONFIG_(KSU|MODVERSIONS|CFI_CLANG|LTO_CLANG)' out/.config || true
+          grep -q '^CONFIG_HZOS_EXT=y$' out/.config || {
+            echo "::error::HZOS_EXT must remain enabled: it is part of task/cgroup layout on this firmware"
+            exit 1
+          }
           test "$(grep -c '^CONFIG_KSU=m$' out/.config)" = 1
           grep -q '^CONFIG_MODVERSIONS=y$' out/.config
           grep -q '^CONFIG_LTO_CLANG_THIN=y$' out/.config || {
